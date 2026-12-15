@@ -1,0 +1,48 @@
+name: Bug
+description: Report a defect in the processor definition or the emulator.
+title: "[Bug]: "
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe one defect. If the notes and the emulator disagree, say which one you think is correct.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Emulator (PyCPU)
+        - Memory (ROM or RAM)
+        - ISA / devNotes
+        - Assembler sample
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happens
+      description: The wrong result, flag, address, or exception.
+      placeholder: Unsigned add of 0xFFFF and 2 stores 0 instead of 1.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+      description: What the instruction or bus cycle should do instead.
+    validations:
+      required: true
+  - type: input
+    id: location
+    attributes:
+      label: Where
+      description: File and symbol, if you know them.
+      placeholder: java/src/com/realityshards/pycpu/PyCPU.java instruction_addsub
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to see it
+      description: Instruction encoding, register values, or a short asm sequence.
+      render: text
