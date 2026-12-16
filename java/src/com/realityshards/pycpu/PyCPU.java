@@ -111,8 +111,7 @@ public class PyCPU
         Arrays.fill(RegGp,(char)0);
         /*
             64k Address space:
-                0x0000 - 0x0FFF : OS ROM is 4k
-                0x1000 - 0x1FFF : OS RAM is 4k
+                0x0000 - 0x1FFF : OS ROM is 8k
                 0x2000 - 0x3FFF : Peripheral space is 8K
                 0x4000 - 0x7FFF : User ROM is 16k, 1k to 16k can be utilized (based on item)
                 0x8000 - 0xFFFF : User RAM is 32k, 1k to 32k can be utilized (based on item)
@@ -186,7 +185,7 @@ public class PyCPU
 
     private boolean executeInstruction()
     {
-        // IIII SSSS DDDT JJJP
+        // IIII SSSS DDDT JJJM
         char inst = (char)((RegInst >> 12) & 0xF);
         char source = (char)((RegInst >> 8) & 0xF);
         char dest = (char)((RegInst >> 5) & 0x7);
@@ -775,12 +774,12 @@ public class PyCPU
             RegPC++;
         }
 
-        if (  RegPC < 0x1000 )
+        if (  RegPC < 0x2000 )
         {
             // Code is in OS ROM space
             RegInst = mainRom.read_mem(RegPC);
         }
-        else if ( RegPC >= (short)0x4000 & RegPC < (short)0x8000 )
+        else if ( RegPC >= 0x4000 & RegPC < 0x8000 )
         {
             // Code is in User ROM space
             RegInst = userRom.read_mem(RegPC);
@@ -811,7 +810,7 @@ public class PyCPU
 
     private void updateMemoryAddress()
     {
-        if ( RegMemAdd > ramBlock.getBaseAddress() &
+        if ( RegMemAdd >= ramBlock.getBaseAddress() &
                 RegMemAdd < (ramBlock.getBaseAddress() + ramBlock.getSize()) )
         {
             RegMemData = ramBlock.read_mem(RegMemAdd);
@@ -824,7 +823,7 @@ public class PyCPU
 
     private void writeMemoryData()
     {
-        if ( RegMemAdd > ramBlock.getBaseAddress() &
+        if ( RegMemAdd >= ramBlock.getBaseAddress() &
                 RegMemAdd < (ramBlock.getBaseAddress() + ramBlock.getSize()) )
         {
             ramBlock.write_mem(RegMemAdd, RegMemData);
