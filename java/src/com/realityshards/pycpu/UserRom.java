@@ -7,34 +7,34 @@ import java.io.*;
 public class UserRom implements i_pybus
 {
 
-    private short BaseAddress;
-    private int Size;
-    private final short[] RomData;
+    private char BaseAddress;
+    private char Size;
+    private char[] RomData;
     private String Name;
 
 
-    public UserRom (short baseAddress, int size, String name)
+    public UserRom (int baseAddress, int size, String name)
     {
-        BaseAddress = baseAddress;
-        Size = size;
-        RomData = new short[Size];
+        BaseAddress = (char)baseAddress;
+        Size = (char)size;
+        RomData = new char[Size];
         Name = name;
     }
 
     @Override
     public int getSize ()
     {
-        return Size;
+        return (int)Size;
     }
 
     @Override
-    public short getBaseAddress ()
+    public char getBaseAddress ()
     {
         return BaseAddress;
     }
 
     @Override
-    public short read_mem (short address)
+    public char read_mem (char address)
     {
         int val = 0;
 
@@ -45,7 +45,7 @@ public class UserRom implements i_pybus
     }
 
     @Override
-    public boolean write_mem (short address, short value)
+    public boolean write_mem (char address, char value)
     {
         boolean retVal = false;
 
@@ -58,10 +58,8 @@ public class UserRom implements i_pybus
     }
 
     @Override
-    public boolean init (short baseAddress)
+    public boolean init ()
     {
-        BaseAddress = baseAddress;
-
         boolean retVal = false;
 
         File datFile = new File(Name);
@@ -87,9 +85,9 @@ public class UserRom implements i_pybus
                     }
                     retVal = true;
                     // Little endian, so value 0x1234 is stored 3412
-                    short v1 = (short) (0x00FF & buff[1]);
-                    short v2 = (short) (0x00FF & buff[0]);
-                    short rval = (short) ((Short.toUnsignedInt(v1) << 8) | Short.toUnsignedInt(v2));
+                    char v1 = (char) (0x00FF & buff[1]);
+                    char v2 = (char) (0x00FF & buff[0]);
+                    char rval = (char) (char)((v1 << 8) | v2);
                     RomData[offset] = rval;
                     offset++;
                     if (offset > Size) {
