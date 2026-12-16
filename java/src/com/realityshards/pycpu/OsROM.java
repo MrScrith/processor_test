@@ -55,6 +55,8 @@ public class OsROM implements i_pybus {
     @Override
     public boolean init() {
 
+        boolean retVal = false;
+
         String curDir = System.getProperty("user.dir");
         System.out.println("The current working directory is: " + curDir);
         try
@@ -91,10 +93,11 @@ public class OsROM implements i_pybus {
         }
         catch ( IOException ex )
         {
+            retVal = false;
             System.out.print(ex.getMessage());
             ex.printStackTrace();
         }
-        return true;
+        return retVal;
     }
 
 

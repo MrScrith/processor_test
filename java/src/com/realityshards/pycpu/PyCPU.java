@@ -11,77 +11,77 @@ import java.util.Collections;
 public class PyCPU
 {
     // Definition of instructions
-    private static final byte INST_COPY = 0x0;
-    private static final byte INST_SET = 0x1;
-    private static final byte INST_INCDEC = 0x2;
-    private static final byte INST_ADDSUB = 0x3;
-    private static final byte INST_MULDIV = 0x4;
-    private static final byte INST_ANDOR = 0x5;
-    private static final byte INST_NOTNEG = 0x6;
-    private static final byte INST_SHIFT = 0x7;
-    private static final byte INST_SETVAL = 0x8;
-    private static final byte INST_STACK = 0x9;
-    private static final byte INST_MODIFIER = 0x01;
+    private static final char INST_COPY = 0x0;
+    private static final char INST_SET = 0x1;
+    private static final char INST_INCDEC = 0x2;
+    private static final char INST_ADDSUB = 0x3;
+    private static final char INST_MULDIV = 0x4;
+    private static final char INST_ANDOR = 0x5;
+    private static final char INST_NOTNEG = 0x6;
+    private static final char INST_SHIFT = 0x7;
+    private static final char INST_SETVAL = 0x8;
+    private static final char INST_STACK = 0x9;
+    private static final char INST_MODIFIER = 0x01;
 
     // Definition of jumps
-    private static final byte JUMP_NONE = 0x0;
-    private static final byte JUMP_GTZ  = 0x1;
-    private static final byte JUMP_EZ   = 0x2;
-    private static final byte JUMP_GTEZ = 0x3;
-    private static final byte JUMP_LTZ  = 0x4;
-    private static final byte JUMP_LTEZ = 0x5;
-    private static final byte JUMP_NZ   = 0x6;
-    private static final byte JUMP_JUMP = 0x7;
+    private static final char JUMP_NONE = 0x0;
+    private static final char JUMP_GTZ  = 0x1;
+    private static final char JUMP_EZ   = 0x2;
+    private static final char JUMP_GTEZ = 0x3;
+    private static final char JUMP_LTZ  = 0x4;
+    private static final char JUMP_LTEZ = 0x5;
+    private static final char JUMP_NZ   = 0x6;
+    private static final char JUMP_JUMP = 0x7;
 
     // Definition of registers
-    private static final byte REG_JUMP = 0x0;
-    private static final byte REG_MEMADD = 0x1;
-    private static final byte REG_MEMDATA = 0x2;
-    private static final byte REG_GP0 = 0x3;
-    private static final byte REG_GP1 = 0x4;
-    private static final byte REG_GP2 = 0x5;
-    private static final byte REG_GP3 = 0x6;
-    private static final byte REG_GP4 = 0x7;
+    private static final char REG_JUMP = 0x0;
+    private static final char REG_MEMADD = 0x1;
+    private static final char REG_MEMDATA = 0x2;
+    private static final char REG_GP0 = 0x3;
+    private static final char REG_GP1 = 0x4;
+    private static final char REG_GP2 = 0x5;
+    private static final char REG_GP3 = 0x6;
+    private static final char REG_GP4 = 0x7;
     // These instructions are 'read only' so cannot be used for a 'destination'
     // they are only updated by internal processes.
     // the only exception is the flags register which is 'clear on read', which is in effect an external action.
-    private static final byte REG_INST = 0x8;
-    private static final byte REG_PC = 0x9;
-    private static final byte REG_STACK = 0xA;
-    private static final byte REG_ALU = 0xB;
-    private static final byte REG_UN0 = 0xC; // Unused
-    private static final byte REG_UN1 = 0xD; // Unused
-    private static final byte REG_UN2 = 0xE; // Unused
-    private static final byte REG_FLAGS = 0xF;
+    private static final char REG_INST = 0x8;
+    private static final char REG_PC = 0x9;
+    private static final char REG_STACK = 0xA;
+    private static final char REG_ALU = 0xB;
+    private static final char REG_UN0 = 0xC; // Unused
+    private static final char REG_UN1 = 0xD; // Unused
+    private static final char REG_UN2 = 0xE; // Unused
+    private static final char REG_FLAGS = 0xF;
 
     // These flags are set in the flag register on ALU operations
     // These values should be publicly available to make it easier to test for them
     // being set by an operation.
-    public static final short FLAG_CARRY_BIT    = 0x0001;
-    public static final short FLAG_BORROW_BIT   = 0x0002;
-    public static final short FLAG_ZERO_BIT     = 0x0004;
-    public static final short FLAG_NEGATIVE_BIT = 0x0008;
-    public static final short FLAG_RESET_BIT    = (short)0x8000;
-    public static final short FLAG_ERROR_BIT    = 0x4000;
+    public static final char FLAG_CARRY_BIT    = 0x0001;
+    public static final char FLAG_BORROW_BIT   = 0x0002;
+    public static final char FLAG_ZERO_BIT     = 0x0004;
+    public static final char FLAG_NEGATIVE_BIT = 0x0008;
+    public static final char FLAG_RESET_BIT    = (char)0x8000;
+    public static final char FLAG_ERROR_BIT    = 0x4000;
 
-    public static final short STACK_START_LOCATION = (short)0x8000;
+    public static final char STACK_START_LOCATION = (char)0x8000;
 
-    public static final int SHORT_UNSIGNED_MAX = 65535;
+    public static final int CHAR_UNSIGNED_MAX = 65535;
 
     private i_pybus userRom;
     private i_pybus mainRom;
     private i_pybus ramBlock;
     private ArrayList<i_pybus> peripherals = new ArrayList<>();
 
-    private short RegJump;    // Jump Register (if jump instruction set this is the address to jump to).
-    private short RegMemAdd;  // Memory Address Register
-    private short RegMemData; // Memory Data Register (value to write to or read from memory)
-    private short RegInst;    // Instruction Register
-    private short RegPC;      // Program Counter Register
-    private short RegStack;   // Stack Pointer Register
-    private short RegALU;     // ALU Output Register
-    private short RegFlags;   // Flags Register
-    private short[] RegGp = new short[5];    // 5 General Purpose Registers.
+    private char RegJump;    // Jump Register (if jump instruction set this is the address to jump to).
+    private char RegMemAdd;  // Memory Address Register
+    private char RegMemData; // Memory Data Register (value to write to or read from memory)
+    private char RegInst;    // Instruction Register
+    private char RegPC;      // Program Counter Register
+    private char RegStack;   // Stack Pointer Register
+    private char RegALU;     // ALU Output Register
+    private char RegFlags;   // Flags Register
+    private char[] RegGp = new char[5];    // 5 General Purpose Registers.
 
     public PyCPU (i_pybus uRom, i_pybus mRom, i_pybus uRam, i_pybus[] periphs)
     {
@@ -108,7 +108,7 @@ public class PyCPU
         RegStack = STACK_START_LOCATION;
         RegALU = 0;
         RegFlags = 0;
-        Arrays.fill(RegGp,(short)0);
+        Arrays.fill(RegGp,(char)0);
         /*
             64k Address space:
                 0x0000 - 0x0FFF : OS ROM is 4k
@@ -117,10 +117,10 @@ public class PyCPU
                 0x4000 - 0x7FFF : User ROM is 16k, 1k to 16k can be utilized (based on item)
                 0x8000 - 0xFFFF : User RAM is 32k, 1k to 32k can be utilized (based on item)
          */
-        mainRom.init((short)0x0000);
+        mainRom.init();
         if ( userRom != null)
         {
-            userRom.init((short)0x4000);
+            userRom.init();
         }
         else
         {
@@ -130,7 +130,7 @@ public class PyCPU
 
         if ( ramBlock != null)
         {
-            ramBlock.init((short)0x8000);
+            ramBlock.init();
         }
         else
         {
@@ -187,10 +187,10 @@ public class PyCPU
     private boolean executeInstruction()
     {
         // IIII SSSS DDDT JJJP
-        byte inst = (byte)((RegInst >> 12) & 0xF);
-        byte source = (byte)((RegInst >> 8) & 0xF);
-        byte dest = (byte)((RegInst >> 5) & 0x7);
-        byte jump = (byte)((RegInst >> 1) & 0x7);
+        char inst = (char)((RegInst >> 12) & 0xF);
+        char source = (char)((RegInst >> 8) & 0xF);
+        char dest = (char)((RegInst >> 5) & 0x7);
+        char jump = (char)((RegInst >> 1) & 0x7);
         boolean signed = ( (RegInst & 0x0010) == 0x0010);
         boolean modPos = ( (RegInst & 0x0001) == 0x0001);
         boolean doJump = false;
@@ -288,7 +288,7 @@ public class PyCPU
         return !doJump;
     }
 
-    private void instruction_copy(byte source, byte dest, boolean signed, boolean modPos)
+    private void instruction_copy(char source, char dest, boolean signed, boolean modPos)
     {
         if ( modPos )
         {
@@ -296,26 +296,26 @@ public class PyCPU
         }
         else
         {
-            write_to_reg(dest, (short)0x0);
+            write_to_reg(dest, (char)0x0);
             RegFlags |= FLAG_ZERO_BIT;
         }
 
     }
 
-    private void instruction_set (byte dest, boolean modPos)
+    private void instruction_set (char dest, boolean modPos)
     {
         if ( modPos )
         {
-            write_to_reg(dest,(short)1);
+            write_to_reg(dest,(char)1);
         }
         else
         {
-            write_to_reg(dest, (short)-1);
+            write_to_reg(dest, (char)-1);
             RegFlags |= FLAG_NEGATIVE_BIT;
         }
     }
 
-    private void instruction_incdec (byte source, boolean signed, boolean modPos)
+    private void instruction_incdec (char source, boolean signed, boolean modPos)
     {
         // This is an ALU operation, clear the flags register of ALU flags.
         RegFlags &= 0xFFF0;
@@ -340,20 +340,20 @@ public class PyCPU
                     RegFlags |= FLAG_NEGATIVE_BIT;
                 }
 
-                RegALU = (short)tmpVal;
+                RegALU = (char)tmpVal;
 
             }
             else
             {
-                int val = Short.toUnsignedInt(read_from_reg(source));
+                int val = read_from_reg(source);
                 val += 1;
-                if ( val > SHORT_UNSIGNED_MAX)
+                if ( val > CHAR_UNSIGNED_MAX)
                 {
                     val = 0;
                     RegFlags |= FLAG_CARRY_BIT | FLAG_ZERO_BIT;
                 }
 
-                RegALU = (short)val;
+                RegALU = (char)val;
             }
         }
         else
@@ -376,11 +376,11 @@ public class PyCPU
                     RegFlags |= FLAG_NEGATIVE_BIT;
                 }
 
-                RegALU = (short)tmpVal;
+                RegALU = (char)tmpVal;
             }
             else
             {
-                int val = Short.toUnsignedInt(read_from_reg(source));
+                int val = read_from_reg(source);
                 val -= 1;
 
                 if ( val == 0)
@@ -389,16 +389,16 @@ public class PyCPU
                 }
                 if ( val < 0 )
                 {
-                    val = SHORT_UNSIGNED_MAX;
+                    val = CHAR_UNSIGNED_MAX;
                     RegFlags |= FLAG_BORROW_BIT;
                 }
 
-                RegALU = (short)val;
+                RegALU = (char)val;
             }
         }
     }
 
-    private void instruction_addsub(byte source, byte source_two, boolean signed, boolean modPos)
+    private void instruction_addsub(char source, char source_two, boolean signed, boolean modPos)
     {
         int tmpVal;
 
@@ -419,9 +419,9 @@ public class PyCPU
             }
             else
             {
-                tmpVal = Short.toUnsignedInt(read_from_reg(source));
-                tmpVal += Short.toUnsignedInt(read_from_reg(source_two));
-                if ( tmpVal > SHORT_UNSIGNED_MAX )
+                tmpVal = read_from_reg(source);
+                tmpVal += read_from_reg(source_two);
+                if ( tmpVal > CHAR_UNSIGNED_MAX )
                 {
                     tmpVal = 0;
                     RegFlags |= FLAG_CARRY_BIT;
@@ -443,13 +443,13 @@ public class PyCPU
             }
             else
             {
-                tmpVal = Short.toUnsignedInt(read_from_reg(source));
-                tmpVal -= Short.toUnsignedInt(read_from_reg(source_two));
+                tmpVal = read_from_reg(source);
+                tmpVal -= read_from_reg(source_two);
 
             }
         }
 
-        RegALU = (short)tmpVal;
+        RegALU = (char)tmpVal;
 
         if ( RegALU < 0 )
         {
@@ -462,7 +462,7 @@ public class PyCPU
 
     }
 
-    private void instruction_muldiv(byte source, byte source_two, boolean signed, boolean modPos)
+    private void instruction_muldiv(char source, char source_two, boolean signed, boolean modPos)
     {
         int tmpVal;
 
@@ -483,9 +483,9 @@ public class PyCPU
             }
             else
             {
-                tmpVal = Short.toUnsignedInt(read_from_reg(source));
-                tmpVal = tmpVal * Short.toUnsignedInt(read_from_reg(source_two));
-                if ( tmpVal > SHORT_UNSIGNED_MAX )
+                tmpVal = read_from_reg(source);
+                tmpVal = tmpVal * read_from_reg(source_two);
+                if ( tmpVal > CHAR_UNSIGNED_MAX )
                 {
                     tmpVal = 0;
                     RegFlags |= FLAG_CARRY_BIT;
@@ -501,12 +501,12 @@ public class PyCPU
             }
             else
             {
-                tmpVal = Short.toUnsignedInt(read_from_reg(source));
-                tmpVal = tmpVal /  Short.toUnsignedInt(read_from_reg(source_two));
+                tmpVal = read_from_reg(source);
+                tmpVal = tmpVal / read_from_reg(source_two);
             }
         }
 
-        RegALU = (short)tmpVal;
+        RegALU = (char)tmpVal;
 
         if ( tmpVal > Short.MAX_VALUE )
         {
@@ -522,7 +522,7 @@ public class PyCPU
         }
     }
 
-    private void instruction_andor (byte source, byte source_two, boolean modPos)
+    private void instruction_andor (char source, char source_two, boolean modPos)
     {
         int tmpVal;
 
@@ -547,10 +547,10 @@ public class PyCPU
             RegFlags |= FLAG_ZERO_BIT;
         }
 
-        RegALU = (short)tmpVal;
+        RegALU = (char)tmpVal;
     }
 
-    private void instruction_notneg (byte source, boolean modPos)
+    private void instruction_notneg (char source, boolean modPos)
     {
         int tmpVal;
 
@@ -559,7 +559,7 @@ public class PyCPU
 
         if ( modPos )
         {
-            tmpVal = read_from_reg(source) ^ SHORT_UNSIGNED_MAX;
+            tmpVal = read_from_reg(source) ^ CHAR_UNSIGNED_MAX;
         }
         else
         {
@@ -573,10 +573,10 @@ public class PyCPU
             RegFlags |= FLAG_ZERO_BIT;
         }
 
-        RegALU = (short)tmpVal;
+        RegALU = (char)tmpVal;
     }
 
-    private void instruction_shift (byte source, boolean modPos)
+    private void instruction_shift (char source, boolean modPos)
     {
         int tmpVal;
 
@@ -607,17 +607,17 @@ public class PyCPU
             RegFlags |= FLAG_ZERO_BIT;
         }
 
-        RegALU = (short)tmpVal;
+        RegALU = (char)tmpVal;
     }
 
-    private void instruction_setval (byte dest)
+    private void instruction_setval (char dest)
     {
         loadNextInstruction(true);
         write_to_reg(dest, read_from_reg(REG_INST));
     }
 
     // TODO Implement Stack Instruction
-    private void instruction_stack(byte source, byte dest, boolean signed, boolean modPos)
+    private void instruction_stack(char source, char dest, boolean signed, boolean modPos)
     {
         // Process for stack operation.
         // Stack register points to the beginning of the stack
@@ -647,18 +647,18 @@ public class PyCPU
             //  2 : Current stack address is pushed to memory, MemAddr incremented
             RegMemData = RegStack;
             writeMemoryData();
-            RegMemAdd = (short)(RegMemAdd + 1);
+            RegMemAdd = (char)(RegMemAdd + 1);
             updateMemoryAddress();
 
             //  3 : Next PC value is pushed to memory, MemAddr incremented
-            RegMemData = (short)(RegPC + 1);
+            RegMemData = (char)(RegPC + 1);
             writeMemoryData();
-            RegMemAdd = (short)(RegMemAdd + 1);
+            RegMemAdd = (char)(RegMemAdd + 1);
             updateMemoryAddress();
 
             //  4 : Stack address is updated to current address, next memory address written to this address
             RegStack = RegMemAdd;
-            RegMemData = (short)(RegMemAdd + 1);
+            RegMemData = (char)(RegMemAdd + 1);
             writeMemoryData();
 
             //  5 : Execution continues at location of new function
@@ -669,12 +669,12 @@ public class PyCPU
 
             //  1 : Next PC value is pulled from memory and written to PC Reg
             // Next PC value is Stack Address - 1
-            RegMemAdd = (short)(RegStack - 1);
+            RegMemAdd = (char)(RegStack - 1);
             updateMemoryAddress();
             RegJump = RegMemData; // put in Jump register and allow the jump action to handle it.
 
             //  2 : Previous stack address is pulled from memory and written to Stack Reg
-            RegMemAdd = (short)(RegStack - 2);
+            RegMemAdd = (char)(RegStack - 2);
             updateMemoryAddress();
             RegStack = RegMemData;
 
@@ -683,7 +683,7 @@ public class PyCPU
 
     }
 
-    private void write_to_reg(byte dest, short value)
+    private void write_to_reg(char dest, char value)
     {
         switch ( dest )
         {
@@ -717,9 +717,9 @@ public class PyCPU
 
     }
 
-    private short read_from_reg(byte source)
+    private char read_from_reg(char source)
     {
-        short value = 0;
+        char value = 0;
         switch ( source )
         {
             case REG_JUMP:
