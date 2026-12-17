@@ -74,6 +74,7 @@ public class PyCPU
     private i_pybus mainRom;
     private i_pybus ramBlock;
     private ArrayList<i_pybus> peripherals = new ArrayList<>();
+    private int cycleCount;
 
     private char RegJump;    // Jump Register (if jump instruction set this is the address to jump to).
     private char RegMemAdd;  // Memory Address Register
@@ -111,6 +112,7 @@ public class PyCPU
         RegALU = 0;
         RegFlags = 0;
         Arrays.fill(RegGp,(char)0);
+        cycleCount = 0;
         /*
             64k Address space:
                 0x0000 - 0x1FFF : OS ROM is 8k
@@ -152,6 +154,7 @@ public class PyCPU
             // passed to load, which decides if the PC is incremented or not
             // (aka. if a jump instruction happened or not)
             loadNextInstruction(executeInstruction());
+            cycleCount++;
         }
     }
 
@@ -172,6 +175,7 @@ public class PyCPU
       while ( !halt() )
       {
         loadNextInstruction(executeInstruction());
+        cycleCount++;
       }
     }
 
@@ -831,16 +835,21 @@ public class PyCPU
     @Override
     public String toString() {
         String retStr = "pycpu{" +
-                "RegJump=" + RegJump +
-                ", RegMemAdd=" + RegMemAdd +
-                ", RegMemData=" + RegMemData +
-                ", RegInst=" + RegInst +
-                ", RegPC=" + RegPC +
-                ", RegStack=" + RegStack +
-                ", RegALU=" + RegALU +
-                ", RegFlags=" + RegFlags +
-                ", RegGp=" + Arrays.toString(RegGp) +
-                '}';
+                "RegJump = 0x" + Integer.toHexString((int)RegJump) +
+                ", RegMemAdd = 0x" + Integer.toHexString((int)RegMemAdd) +
+                ", RegMemData = 0x" + Integer.toHexString((int)RegMemData) +
+                ", RegInst = 0x" + Integer.toHexString((int)RegInst) +
+                ", RegPC = 0x" + Integer.toHexString((int)RegPC) +
+                ", RegStack = 0x" + Integer.toHexString((int)RegStack) +
+                ", RegALU = 0x" + Integer.toHexString((int)RegALU) +
+                ", RegFlags = 0x" + Integer.toHexString((int)RegFlags) +
+                ", RegGp = [ 0x" + Integer.toHexString((int)RegGp[0]) +
+                ", 0x" + Integer.toHexString((int)RegGp[1]) +
+                ", 0x" + Integer.toHexString((int)RegGp[2]) +
+                ", 0x" + Integer.toHexString((int)RegGp[3]) +
+                ", 0x" + Integer.toHexString((int)RegGp[4]) +
+                "]}";
+        retStr += "\nCycle count: " + Integer.toString(cycleCount);
         if ( halt() )
         {
           retStr += "\nCPU is halted.";
