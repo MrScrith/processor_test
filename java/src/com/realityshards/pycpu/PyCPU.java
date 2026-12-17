@@ -11,16 +11,17 @@ import java.util.Collections;
 public class PyCPU
 {
     // Definition of instructions
-    private static final char INST_COPY = 0x0;
-    private static final char INST_SET = 0x1;
-    private static final char INST_INCDEC = 0x2;
-    private static final char INST_ADDSUB = 0x3;
-    private static final char INST_MULDIV = 0x4;
-    private static final char INST_ANDOR = 0x5;
-    private static final char INST_NOTNEG = 0x6;
-    private static final char INST_SHIFT = 0x7;
-    private static final char INST_SETVAL = 0x8;
-    private static final char INST_STACK = 0x9;
+    private static final char INST_HALT = 0x0;
+    private static final char INST_COPY = 0x1;
+    private static final char INST_SET = 0x2;
+    private static final char INST_INCDEC = 0x3;
+    private static final char INST_ADDSUB = 0x4;
+    private static final char INST_MULDIV = 0x5;
+    private static final char INST_ANDOR = 0x6;
+    private static final char INST_NOTNEG = 0x7;
+    private static final char INST_SHIFT = 0x8;
+    private static final char INST_SETVAL = 0x9;
+    private static final char INST_STACK = 0xA;
     private static final char INST_MODIFIER = 0x01;
 
     // Definition of jumps
@@ -61,8 +62,9 @@ public class PyCPU
     public static final char FLAG_BORROW_BIT   = 0x0002;
     public static final char FLAG_ZERO_BIT     = 0x0004;
     public static final char FLAG_NEGATIVE_BIT = 0x0008;
-    public static final char FLAG_RESET_BIT    = (char)0x8000;
-    public static final char FLAG_ERROR_BIT    = 0x4000;
+    public static final char FLAG_HALT_BIT     = (char)0x8000;
+    public static final char FLAG_RESET_BIT    = 0x4000;
+    public static final char FLAG_ERROR_BIT    = 0x2000;
 
     public static final char STACK_START_LOCATION = (char)0x8000;
 
@@ -123,7 +125,7 @@ public class PyCPU
         }
         else
         {
-            RegFlags |= FLAG_ERROR_BIT;
+            RegFlags |= FLAG_ERROR_BIT | FLAG_HALT_BIT;
             retVal = false;
         }
 
@@ -133,7 +135,7 @@ public class PyCPU
         }
         else
         {
-            RegFlags |= FLAG_ERROR_BIT;
+            RegFlags |= FLAG_ERROR_BIT | FLAG_HALT_BIT;
             retVal = false;
         }
 
@@ -144,13 +146,33 @@ public class PyCPU
 
     public void cycle(int count)
     {
-        for ( int i = 0; i < count; i++ )
+        for ( int i = 0; i < count && !halt(); i++ )
         {
             // Execute is evaluated first, then it's return is
             // passed to load, which decides if the PC is incremented or not
             // (aka. if a jump instruction happened or not)
             loadNextInstruction(executeInstruction());
         }
+    }
+
+    public boolean halt()
+    {
+      boolean retVal = false;
+
+      if ( (RegFlags & FLAG_HALT_BIT) == FLAG_HALT_BIT )
+      {
+        retVal = true;
+      }
+
+      return retVal;
+    }
+
+    public void run()
+    {
+      while ( !halt() )
+      {
+        loadNextInstruction(executeInstruction());
+      }
     }
 
     public boolean reset(boolean cold)
@@ -194,6 +216,14 @@ public class PyCPU
         boolean modPos = ( (RegInst & 0x0001) == 0x0001);
         boolean doJump = false;
 
+        if ( RegInst == 0x0 )
+        {
+          // Instruction is completely empty, probably off into unused/empty ROM
+          RegFlags |= FLAG_HALT_BIT;
+          doJump = false;
+          jump = JUMP_NONE;
+        }
+
         switch ( inst )
         {
             case INST_COPY:
@@ -230,6 +260,11 @@ public class PyCPU
                 // Set jump to None to ignore any jump instructions that might have
                 // accidentally been tacked on.
                 break;
+            case INST_HALT:
+            default:
+                RegFlags |= FLAG_HALT_BIT;
+                doJump = false;
+                jump = JUMP_NONE;
         }
 
 
@@ -795,7 +830,7 @@ public class PyCPU
 
     @Override
     public String toString() {
-        return "pycpu{" +
+        String retStr = "pycpu{" +
                 "RegJump=" + RegJump +
                 ", RegMemAdd=" + RegMemAdd +
                 ", RegMemData=" + RegMemData +
@@ -806,6 +841,11 @@ public class PyCPU
                 ", RegFlags=" + RegFlags +
                 ", RegGp=" + Arrays.toString(RegGp) +
                 '}';
+        if ( halt() )
+        {
+          retStr += "\nCPU is halted.";
+        }
+        return retStr;
     }
 
     private void updateMemoryAddress()
