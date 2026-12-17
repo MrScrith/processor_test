@@ -96,7 +96,7 @@ Register that have a 1 for the 4th bit are read-only as destination is only 3 bi
 1111 - R  | Flags register
 
 Flags:
-RE00 0000 0000 NZBC
+HRE0 0000 0000 NZBC
 
 C = Carry bit, set to 1 if an add operation produces a carry
 B = Borrow bit, set to 1 if a subtraction operation produced a borrow
@@ -104,3 +104,4 @@ Z = Zero bit, set to 1 if result of operation is 0
 N = Negative bit, set to 1 if result is negative
 R = Reset bit, set if a warm-reset happened.
 E = Error bit, set if there was an error condition that caused the reset.
+H = Halt bit, set when the CPU is halted (reached the end of code or reached an unrcoverable error).
