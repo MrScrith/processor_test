@@ -22,11 +22,8 @@ fi
 javac -encoding UTF-8 -d out @out/sources.txt
 rm -f out/sources.txt
 
-mkdir -p dist
-printf 'Manifest-Version: 1.0\nMain-Class: com.realityshards.Main\n' > dist/MANIFEST.MF
-jar cfm dist/processor_test.jar dist/MANIFEST.MF -C out .
-rm -f dist/MANIFEST.MF
+jar cfm processor_test.jar manifest.txt -C out .
 
 echo "Compiled to out/"
-echo "JAR written to dist/processor_test.jar"
-echo "Run with: java -jar dist/processor_test.jar"
+echo "JAR written to processor_test.jar"
+echo "Run with: java -jar processor_test.jar"
