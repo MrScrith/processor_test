@@ -94,8 +94,8 @@ public class OsROM implements i_pybus {
         catch ( IOException ex )
         {
             retVal = false;
-            System.out.print(ex.getMessage());
             ex.printStackTrace();
+//            throw ex;
         }
         return retVal;
     }
