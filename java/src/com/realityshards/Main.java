@@ -200,10 +200,7 @@ public class Main {
             {
               logMessage("CPU is initialized, now running " + Cycles + " cycles");
 
-// TODO: Create a halt state flag that can be checked.
-              //while (cpu.halt == false)
-              //{
-              for(i = 0; i<1000; i++)
+              while (!cpu.halt())
               {
                 cpu.cycle(Cycles);
             
@@ -212,8 +209,7 @@ public class Main {
             }
             else
             {
-// TODO: Implement halt functionality to allow running until halted then close vs just running 10000 cycles
-              cpu.cycle(10000);
+              cpu.run();
             }
 
             logMessage(cpu.toString());
