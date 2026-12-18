@@ -480,10 +480,12 @@ public class PyCPU
         }
         else
         {
-            tmpVal = read_from_reg(source) - read_from_reg(source_two);
 
             if ( signed )
             {
+                tmps1 = (short)read_from_reg(source);
+                tmps2 = (short)read_from_reg(source_two);
+                tmpVal = (int)tmps1 - (int)tmps2;
                 if ( tmpVal < CHAR_SIGNED_MIN )
                 {
                     RegFlags |= FLAG_BORROW_BIT;
@@ -493,6 +495,7 @@ public class PyCPU
             }
             else
             {
+                tmpVal = read_from_reg(source) - read_from_reg(source_two);
                 if ( tmpVal < 0)
                 {
                   RegFlags |= FLAG_BORROW_BIT;
