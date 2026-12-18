@@ -441,25 +441,36 @@ public class PyCPU
     private void instruction_addsub(char source, char source_two, boolean signed, boolean modPos)
     {
         int tmpVal;
+        short tmps1, tmps2;
 
         // This is an ALU operation, clear the flags register of ALU flags.
         RegFlags &= 0xFFF0;
 
         if ( modPos )
         {
-            tmpVal = read_from_reg(source) + read_from_reg(source_two);
             if ( signed )
             {
+                tmps1 = (short)read_from_reg(source);
+                tmps2 = (short)read_from_reg(source_two);
+                tmpVal = (int)tmps1 + (int)tmps2;
 
                 if ( tmpVal > CHAR_SIGNED_MAX )
                 {
-                    tmpVal = tmpVal - CHAR_SIGNED_MAX;
+                    tmpVal = -(tmpVal & 0xFFFF);
+                    RegFlags |= FLAG_CARRY_BIT;
+                }
+
+                if ( tmpVal < CHAR_SIGNED_MIN )
+                {
+                    tmpVal = tmpVal & 0xFFFF;
                     RegFlags |= FLAG_CARRY_BIT;
                 }
 
             }
             else
             {
+                tmpVal = read_from_reg(source) + read_from_reg(source_two);
+                
                 if ( tmpVal > CHAR_UNSIGNED_MAX )
                 {
                     tmpVal = tmpVal - CHAR_UNSIGNED_MAX;
@@ -492,11 +503,11 @@ public class PyCPU
 
         RegALU = (char)tmpVal;
 
-        if ( RegALU < 0 )
+        if ( tmpVal < 0 )
         {
             RegFlags |= FLAG_NEGATIVE_BIT;
         }
-        else if ( RegALU == 0 )
+        else if ( tmpVal == 0 )
         {
             RegFlags |= FLAG_ZERO_BIT;
         }
