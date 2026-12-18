@@ -10,4 +10,6 @@ There is also a Pybox_tools repo, this will have the assembler and compiler for 
 Run `./test.sh` to build the emulator and execute the ROM tests. Each directory under
 `tests/` contains an `osrom.dat`, a `usrrom.dat`, and an `expected.txt` file with
 the expected final CPU state. ROM files contain little-endian 16-bit instruction
-words.
+words. Arithmetic cases cover signed and unsigned addition/subtraction, including
+overflow and underflow; each case copies the operation flags into a general-purpose
+register so they can be checked in the expected state.
