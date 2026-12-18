@@ -1,20 +1,15 @@
-# OS v0.1
+# OS v0.1.1
+# Updated with latest assembly language spec, otherwise same functionality.
 
 # Set GP Registers to 0 to start out.
-0 : set gp0 0 : 0x0060
-1 : set gp1 0 : 0x0080
-2 : set gp2 0 : 0x00A0
-3 : set gp3 0 : 0x00C0
-4 : set gp4 0 : 0x00E0
+st0 gp0 # Set GP0 to 0
+st0 gp1 # Set GP1 to 0
+st0 gp2 # Set GP2 to 0
+st0 gp3 # Set GP3 to 0
+st0 gp4 # Set GP4 to 0
 
 # Set Jump register to beginning of User ROM area
-5 : set jmp   : 0x8001
-6 : 4000      : 0x4000
-7 : set mar   : 0x8021
-8 : 8100      : 0x8100
-9 : jsr       : 0x9001
+set jmp 0x4000 # Set the Jump register to the start of user ROM space, hex 0x4000
+st0 gp0 jmp
 
-10 : set jmp  : 0x8001
-11 : 0x000C   : 0x000C
-
-12 : jmp      : 0xF00F
+hlt # if it reaches here then halt

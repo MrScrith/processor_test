@@ -32,32 +32,32 @@ T    : Signed bit, indicates if the value & operations should be treated as sign
 JJJ  : Jump instruction, 3 bits allow for 8 jump conditions
 M    : Modifier, allows for two different operations/actions per instruction giving me 32 possible instructions. (more if you also consider signed bit and signed/unsigned instructions as being separate).
 
-IIII - M | Name   | Type  | Description 
-0000 - X | HALT   | Other | HALT condition, no more processing.
-0001 - 0 | COPY   | Other | Copy Dest to Source
-0001 - 1 | COPY   | Set   | Set Dest to 0
-0010 - 0 | SET    | Set   | Set Dest to 1
-0010 - 1 | SET    | Set   | Set Dest to -1 (signed value)
-0011 - 0 | INCDEC | ALU   | Increment Source and set to ALU Out Register
-0011 - 1 | INCDEC | ALU   | Decrement Source and set to ALU Out Register
-0100 - 0 | ADDSUB | ALU   | Add Source to Destination and set to ALU Out Register
-0100 - 1 | ADDSUB | ALU   | Subtract Source from Destination and set to ALU Out Register
-0101 - 0 | MULDIV | ALU   | Multiply Source with Destination and set to ALU Out Register
-0101 - 1 | MULDIV | ALU   | Divide Source by Destination and set to ALU Out Register
-0110 - 0 | ANDOR  | ALU   | AND Source with Destination and set to ALU Out Register
-0110 - 1 | ANDOR  | ALU   | OR Source with Destination and set to ALU Out Register
-0111 - 0 | NOTNEG | ALU   | NOT Source with Destination and set to ALU Out Register
-0111 - 1 | NOTNEG | ALU   | NEGATE Source and set to ALU Out Register
-1000 - 0 | SHIFT  | ALU   | bit shift Source Left (<<) and set to ALU Out Register
-1000 - 1 | SHIFT  | ALU   | bit shift Source Right (>>) and set to ALU Out Register
-1001 - X | SETVAL | Set   | SET Destination to literal value in next 2 bytes
-1010 - 0 | FUNC   | Other | Function Call (stack increment)
-1010 - 1 | FUNC   | Other | Function Return (stack decrement)
-1011 - X | NA     | NA    | Not Implemented
-1100 - X | NA     | NA    | Not Implemented
-1101 - X | NA     | NA    | Not Implemented
-1110 - X | NA     | NA    | Not Implemented
-1111 - X | NA     | NA    | Not Implemented
+IIII - M | Assm | Type  | Description 
+0000 - X | HLT  | Other | HALT condition, no more processing.
+0001 - 0 | CPY  | Other | Copy Dest to Source
+0001 - 1 | ST0  | Set   | Set Dest to 0
+0010 - 0 | ST1  | Set   | Set Dest to 1
+0010 - 1 | STN  | Set   | Set Dest to -1 (signed value)
+0011 - 0 | INC  | ALU   | Increment Source and set to ALU Out Register
+0011 - 1 | INC  | ALU   | Decrement Source and set to ALU Out Register
+0100 - 0 | ADD  | ALU   | Add Source to Destination and set to ALU Out Register
+0100 - 1 | SUB  | ALU   | Subtract Source from Destination and set to ALU Out Register
+0101 - 0 | MUL  | ALU   | Multiply Source with Destination and set to ALU Out Register
+0101 - 1 | DIV  | ALU   | Divide Source by Destination and set to ALU Out Register
+0110 - 0 | AND  | ALU   | AND Source with Destination and set to ALU Out Register
+0110 - 1 | ORR  | ALU   | OR Source with Destination and set to ALU Out Register
+0111 - 0 | NOT  | ALU   | NOT Source with Destination and set to ALU Out Register
+0111 - 1 | NEG  | ALU   | NEGATE Source and set to ALU Out Register
+1000 - 0 | BSL  | ALU   | bit shift Source Left (<<) and set to ALU Out Register
+1000 - 1 | BSR  | ALU   | bit shift Source Right (>>) and set to ALU Out Register
+1001 - X | SET  | Set   | SET Destination to literal value in next 2 bytes
+1010 - 0 | FNC  | Other | Function Call (stack increment)
+1010 - 1 | FNR  | Other | Function Return (stack decrement)
+1011 - X | NA   | NA    | Not Implemented
+1100 - X | NA   | NA    | Not Implemented
+1101 - X | NA   | NA    | Not Implemented
+1110 - X | NA   | NA    | Not Implemented
+1111 - X | NA   | NA    | Not Implemented
 
 Not Implemented instructions will default to a HALT condition.
 
@@ -66,15 +66,15 @@ SET Operations are distructive, the destination register is overwritten with the
 Other Operations are their own beasts and you will need to read the description to understand what they do.
 
 
-JJJ |
-000 | No Jump
-001 | If Comp > 0 jump
-010 | If Comp = 0 jump
-011 | If Comp >= 0 jump
-100 | if comp < 0 jump
-101 | if comp <= 0 jump
-110 | if comp != 0 jump
-111 | jump
+JJJ | Assembly | Action
+000 | NOJ      | No Jump (also if field is blank)
+001 | JGZ      | If Comp > 0 jump
+010 | JEZ  | If Comp = 0 jump
+011 | JGE  | If Comp >= 0 jump
+100 | JLZ  | if comp < 0 jump
+101 | JLE  | if comp <= 0 jump
+110 | JNZ  | if comp != 0 jump
+111 | JMP  | jump
 
 Register that have a 1 for the 4th bit are read-only as destination is only 3 bits. This is on purpose as they are system registers and should not be writable to any code, only writable by system operations.
 
