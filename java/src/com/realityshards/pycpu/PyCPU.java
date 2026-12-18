@@ -69,6 +69,8 @@ public class PyCPU
     public static final char STACK_START_LOCATION = (char)0x8000;
 
     public static final int CHAR_UNSIGNED_MAX = 65535;
+    public static final int CHAR_SIGNED_MIN = -32768;
+    public static final int CHAR_SIGNED_MAX = 32767;
 
     private i_pybus userRom;
     private i_pybus mainRom;
@@ -217,7 +219,7 @@ public class PyCPU
         char dest = (char)((RegInst >> 5) & 0x7);
         char jump = (char)((RegInst >> 1) & 0x7);
         boolean signed = ( (RegInst & 0x0010) == 0x0010);
-        boolean modPos = ( (RegInst & 0x0001) == 0x0001);
+        boolean modPos = ( (RegInst & 0x0001) == 0x0000);
         boolean doJump = false;
 
         if ( RegInst == 0x0 )
@@ -445,45 +447,46 @@ public class PyCPU
 
         if ( modPos )
         {
+            tmpVal = read_from_reg(source) + read_from_reg(source_two);
             if ( signed )
             {
-                tmpVal = read_from_reg(source) + read_from_reg(source_two);
 
-                if ( tmpVal > Short.MAX_VALUE )
+                if ( tmpVal > CHAR_SIGNED_MAX )
                 {
+                    tmpVal = tmpVal - CHAR_SIGNED_MAX;
                     RegFlags |= FLAG_CARRY_BIT;
                 }
 
             }
             else
             {
-                tmpVal = read_from_reg(source);
-                tmpVal += read_from_reg(source_two);
                 if ( tmpVal > CHAR_UNSIGNED_MAX )
                 {
-                    tmpVal = 0;
+                    tmpVal = tmpVal - CHAR_UNSIGNED_MAX;
                     RegFlags |= FLAG_CARRY_BIT;
                 }
             }
         }
         else
         {
+            tmpVal = read_from_reg(source) - read_from_reg(source_two);
+
             if ( signed )
             {
-                tmpVal =  read_from_reg(source) - read_from_reg(source_two);
-
-                if ( tmpVal < Short.MIN_VALUE )
+                if ( tmpVal < CHAR_SIGNED_MIN )
                 {
                     RegFlags |= FLAG_BORROW_BIT;
-                    tmpVal = Short.MAX_VALUE - (tmpVal + Short.MIN_VALUE);
+                    tmpVal = tmpVal - CHAR_SIGNED_MIN;
                 }
 
             }
             else
             {
-                tmpVal = read_from_reg(source);
-                tmpVal -= read_from_reg(source_two);
-
+                if ( tmpVal < 0)
+                {
+                  RegFlags |= FLAG_BORROW_BIT;
+                  tmpVal = tmpVal + CHAR_UNSIGNED_MAX;
+                }
             }
         }
 
