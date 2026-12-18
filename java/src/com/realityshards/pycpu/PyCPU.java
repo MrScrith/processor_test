@@ -473,7 +473,7 @@ public class PyCPU
                 
                 if ( tmpVal > CHAR_UNSIGNED_MAX )
                 {
-                    tmpVal = tmpVal - CHAR_UNSIGNED_MAX;
+                    tmpVal = tmpVal & 0xFFFF;
                     RegFlags |= FLAG_CARRY_BIT;
                 }
             }
